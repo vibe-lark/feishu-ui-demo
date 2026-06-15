@@ -1,0 +1,669 @@
+# Extracted Feishu Frontend Slices
+
+This directory is reserved for source-extracted Feishu desktop frontend code. Files here must not be described as hand-written prototype code.
+
+## Extraction Types
+
+- `direct-import`: the prototype imports a desktop module through a path alias.
+- `source-copy`: the prototype copies a minimum desktop source slice and adapts it only where standalone runtime or strict TypeScript requires it.
+- `asset-extraction`: the prototype copies real icon/image/SVG/LESS assets and records their source.
+- `fallback-rewrite`: local implementation only. It must not be claimed as Feishu frontend code reuse.
+
+## Layout Tuning
+
+Adjustable page proportions live outside the source-extracted slices. `src/prototype/layoutTuning.ts` owns default dimensions and converts overrides into CSS variables such as `--prototype-im-sub-navigation-width`, `--prototype-im-feed-list-width`, and `--prototype-im-composer-height`. Extracted LESS files may consume those variables with Feishu-reference defaults, but prototype editors should tune layouts through the config layer or the AI 编辑 `布局调节` panel so source markers and desktop class contracts remain auditable.
+
+## Current Slices
+
+- `app-rail/AppRailSurface.tsx`
+  - Type: `source-copy`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/index.tsx`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/nav-header/index.tsx`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/search-input/index.tsx`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/menu/MenuItem.tsx`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/tenant-list/MoreButton.tsx`
+  - Source: `larklets/byted-larklet-web-framework/src/framework/navigation/config.ts`
+  - Adaptation: extracts the desktop web-framework navbar/header/search/menu-item DOM contracts into a standalone rail. The active `消息` row projects the reference screenshot's compact `...` affordance using the navbar `MoreButton.tsx#MoreBoldOutlined` icon source; this is marked `reference-active-app-row-more-affordance` and is not claimed as production MenuItem runtime behavior. Redux, feature-gating, analytics, modal, tenant switching, and native navigation services are replaced by local props and source markers. Visual tokens are adapted to the light Mac desktop rail in `feishu_real.jpeg`; this is not a claim that the native app rail implementation itself was directly imported. Customer workspace apps can be injected through Customer Profile data and reuse the extracted MenuItem shell only when they are marked `local-customer-app` with `local-customer-app:<customer>/<id>` icon provenance.
+- `app-rail/navigationConfig.ts`
+  - Type: `source-copy`
+  - Source: `larklets/byted-larklet-web-framework/src/framework/navigation/config.ts`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/menu/icon-map.ts`
+  - Source: `packages/lark-settings/data/mac.json`
+  - Adaptation: keeps source-backed system app rail entries, config keys, and icon claims auditable against desktop `NavigationOrder`, `getDefaultNavConfig`, and `icon-map.ts`. Customer/demo-specific entries whose app icons come from runtime navigation payloads are not claimed as desktop icons; the default demo supplies them from `src/data/customerAppAssets.ts` as `demo-acme-local-app-icon-pack`.
+- `app-rail/index.less`
+  - Type: `source-copy`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/style.less`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/nav-header/index.less`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/search-input/index.less`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/menu/MenuItem.less`
+  - Source: `larklets/byted-larklet-web-framework/src/components/navbar/tenant-list/index.less`
+  - Adaptation: preserves the navbar, search-input, MenuItem, and compact more-button class contracts while mapping the web-framework dark navbar tokens to the light Mac desktop rail reference.
+- `quick-switch/Draggable.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/quick-switch/components/migrates/Draggable.tsx`
+  - Adaptation: strict nullability typing and `data-feishu-source` audit marker.
+- `quick-switch/index.source.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/quick-switch/components/migrates/index.less`
+  - Adaptation: audit copy only. Runtime CSS is token-safe in `quick-switch/index.less`.
+- `quick-switch/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/quick-switch/components/migrates/index.less`
+  - Adaptation: token imports are replaced with standalone CSS variables while preserving the QuickSwitch class structure, fold affordance, draggable item contract, 32/36px avatar rhythm, 10px shortcut names, and key dimensions. The expanded 34-shortcut reference density and 356px expanded height are colocated here as a documented `feishu_real.jpeg` layout adaptation; `src/styles/app.css` must not own `.feed-quickswitch` or `.feed-shortcut-*` runtime styles.
+- `quick-switch/QuickSwitchShell.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/quick-switch/components/migrates/index.tsx`
+  - Adaptation: extracts the desktop Stick render contract into a standalone shell: class composition, folded/expanded item slicing, shortcut list wrappers, and fold-switch structure are preserved; ScrollArea, Intersection, telemetry, ResizeObserver, and service callbacks are replaced by local props. `FeedQuickSwitch` owns only standalone `isFold` state wiring and passes it into this extracted fold affordance.
+- `quick-switch/BaseShortcutCard.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/templates/BaseShortcutCard/index.tsx`
+  - Adaptation: replaces desktop TooltipInRoot, ControlCharacterHiddenText, AvatarShortcut, compensator, and feed preview type dependencies with standalone equivalents while preserving title resolution, avatar slot shape, title class, and audit marker.
+- `quick-switch/BaseShortcutCard.module.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/templates/BaseShortcutCard/index.module.less`
+  - Adaptation: maps the desktop text color token to standalone QuickSwitch variables while preserving shortcut title rhythm.
+- `avatar/AvatarSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-components/src/components/Avatar/Avatar.tsx`
+  - Source: `packages/lark-components/src/components/Avatar/AvatarLegacy.tsx`
+  - Source: `packages/lark-widgets/src/widgets/Avatar/index.tsx`
+  - Source: `packages/lark-widgets/src/widgets/AvatarWithBadge/index.tsx`
+  - Source: `packages/lark-widgets/src/widgets/LarkChatAvatar/index.tsx`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-lark-chat-avatar/es/internal-modules/isomorphic/index.js`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-lark-chat-avatar/es/internal-modules/isomorphic/service/index.js`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-avatar/es/internal-modules/isomorphic/Avatar.js`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-avatar/es/internal-modules/isomorphic/service/index.js`
+  - Source: `packages/lark-widgets/src/widgets/LarkChatterAvatar/index.tsx`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-lark-chatter-avatar/es/internal-modules/isomorphic/index.js`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-lark-chatter-avatar/es/internal-modules/isomorphic/service/index.js`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/components/Avatar/AvatarShortcut.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/components/Avatar/AvatarMain.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageLayout/index.tsx`
+  - Adaptation: preserves `.larkc-avatar`, `.larkc-avatar-circle`, `.larkc-avatar-img`, `.avatarWithBadge`, `.larkc-badge-count`, `AvatarEntityType.Chat` to `LarkChatAvatar`, `AvatarEntityType.Chatter` to `LarkChatterAvatar`, desktop `WidgetsAvatar` mini-avatar wrapping, and `.message-avatar`; chat avatars now render the desktop `LarkChatAvatar -> biz-lark-chat-avatar -> biz-avatar` image boundary, and chatter avatars render the desktop `LarkChatterAvatar -> biz-lark-chatter-avatar -> biz-avatar` image boundary. Customer-specific image URLs are consumed from profile data (`UserProfile.avatarUrl`, `GroupProfile.avatarUrl`, `ImFeedItem.avatarUrl`, and `ImShortcutItem.avatarUrl`) and marked as `local-customer-avatar-url`; the default demo uses `src/data/customerAvatarAssets.ts` to supply a varied `demo-acme-local-avatar-pack`, which is customer data rather than Feishu source reuse. Local fallback generation is only used when profile data omits an image URL. Production avatar URL resolution, push cache, preloading, medals, crypto/private/thread badges, AvatarEnhance, ThemeProvider, native entity services, bot identity, and bot runtime are intentionally not copied.
+- `avatar/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-components/src/components/Avatar/styles/index.less`
+  - Source: `packages/lark-widgets/src/widgets/AvatarWithBadge/styles/index.less`
+  - Source: `packages/lark-widgets/src/widgets/LarkChatAvatar/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/BaseLayout/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatTabHeader/header.less`
+  - Adaptation: replaces Less token imports with standalone Feishu visual variables while preserving larkc avatar sizing/shape, AvatarWithBadge badge placement, LarkChatAvatar chat-entity sizing, message-avatar top offset, and chat header mini-avatar positioning. Chat/chatter avatar images use source-backed `.larkc-avatar-img` sizing with profile-provided local customer avatar URLs.
+- `feed-card/FeedCardSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/CardContainer/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/templates/BaseCardV2/Layout.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/components/CardTitleV2/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/components/Digest/index.tsx`
+  - Adaptation: preserves the desktop FeedCard wrapper, active marker, BaseCardV2 layout, title, time, digest, and unread-slot DOM contracts while leaving registry, store selectors, virtual list, analytics, context menu, and quick actions out of the standalone prototype. The default selected `知识官核心需求` row omits unread count through Customer Profile data to match `feishu_real.jpeg`; other rows can still render the source-backed unread badge when their data supplies `unreadCount`.
+- `feed-card/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/CardContainer/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/templates/BaseCardV2/layout.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/templates/BaseCardV2/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/components/CardTitleV2/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedCard/components/Digest/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedMain/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedList/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/filters/common/components/CardList/index.module.less`
+  - Adaptation: replaces CSS-module scoping and desktop Less tokens with standalone selectors under `.imFeedStack` while preserving FeedMain list flex ownership, FeedList emptyHolder behavior, row radius, active/hover fill, 36px avatar slot, 22px title row, 20px digest row, and right-side unread rhythm. `.imFeedStack` and `.imFeedEmpty` standalone scroll/padding/empty-state ownership intentionally lives here instead of `src/styles/app.css`.
+- `im-shell/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/layouts/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/layouts/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatLayout/ChatLayout.less`
+  - Adaptation: preserves the full-height shell, min-size, feed layout, and chat column boundary evidence while composing the standalone prototype into a fixed three-column grid. Desktop Resizable, store, drawer, and native chat container runtime are not copied; `.imModule` ownership intentionally lives here instead of `src/styles/app.css`.
+- `feed-navigation/FeedNavigationSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedLeftMenu/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedLeftMenu/components/Header/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedLeftMenu/components/Header/SwitchButton.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FilterItemList/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/components/FilterItem/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/components/ExpandIcon/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/filters/tag/components/FilterItem/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/filters/tag/components/FilterItem/SubItem.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/filters/tag/components/TagName/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/components/FeedMainHeaderContainer/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedMainHeader/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/filters/message/components/Header/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/filters/common/components/Header/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/efficiency-board/EntryV1.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/efficiency-board/EntryIcon.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/efficiency-board/selectors.ts`
+  - Adaptation: preserves the feed left-menu header/switch/settings, filter list, common filter item, tag root item, expanded tag sub-item, TagName, main-header-container, common message-header, and efficiency-board entry DOM/class contracts while leaving store selectors, DnD, filter registry, analytics, settings modal, guide client, virtual list, tooltip/navigation, image-resource fetching, and right-click menu runtime out of the standalone prototype. Customer-specific labels and the reference-state read/received count remain local profile data.
+- `feed-navigation/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedLeftMenu/components/Header/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedLeftMenu/components/Header/SwitchButton.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FilterItemList/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/components/FilterItem/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/components/ExpandIcon/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/filters/tag/components/FilterItem/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/filters/tag/components/TagName/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/components/FeedMainHeaderContainer/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedMainHeader/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/filters/common/components/Header/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/features/efficiency-board/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/layouts/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/feed/widgets/FeedMain/index.module.less`
+  - Adaptation: replaces CSS-module scoping and desktop tokens with standalone selectors while preserving left-menu root, 48px left-menu header, switch/settings icon rhythm, 35px filter item rows, active/hover/unread states, tag expand/add/name slots, icon/name/count slots, feed main panel flex/background boundary, header container spacing, common header title slots, and efficiency-board icon/count/chevron rhythm. `.imSubNavigation`, `.imFeedList`, and `.imFeedHeader` standalone shell ownership intentionally lives here instead of `src/styles/app.css`; stale `.imNav*` fallback styles are not part of the extracted contract.
+- `header-tabs/DragItem.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/HeaderTabs/DragItem.tsx`
+  - Adaptation: replaces desktop debounce and disabled drag-image dependencies with standalone helpers, preserving drag start, drag over, drop, drag end, and insertion-state behavior.
+- `header-tabs/TabItem.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/HeaderTabs/TabItem.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-tabs/message/BaseModule.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-tabs/doc-file-url-merge/BaseModule.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-tabs/image-video-merge/BaseModule.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-tabs/pin/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-tabs/customize-url/BaseModule.tsx`
+  - Source: `packages/lark-messenger-sdk/src/base/widget/doc-search-select/CommonUrlIcon.tsx`
+  - Adaptation: removes desktop registry, Tooltip, Spotlight, analytics, and context-menu dependencies while preserving `chat-tab-*` class contract, drag visual-state props, and source-backed prefix icons for visible local tabs. `消息`, `文档/资料`, `图片/视频`, `17 Pin`, and `产出` use the real chat-tabs module icon sources; local output/custom tabs render `DefaultUrlIcon` because the standalone customer data does not carry production URL tab icon payloads.
+- `header-tabs/DisableDragImage.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/HeaderTabs/DisableDragImage.tsx`
+  - Adaptation: uses React 18 `createRoot` and lazy DOM creation while preserving the desktop disabled-drag SVG.
+- `header-tabs/TabItem.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/HeaderTabs/TabItem.less`
+  - Adaptation: token imports are replaced with standalone CSS variables while preserving tab item spacing, source-backed prefix icon sizing, active state, and drag insertion indicators.
+- `header-tabs/OperationNode.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/HeaderTabs/OperationNode.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/HeaderTabs/tabOperation.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-tabs/announcement/BaseModule.tsx`
+  - Adaptation: preserves the standalone-safe chat-tab add operation and TabOperations menu contracts: `.tab-add-operation`, `.tab-add-icon`, `AddSheetOutlined`, `.chat-tabs__menu-item`, operation keys `announcement` / `add` / `manage`, `NewboardsOutlined`, `AddTagOutlined`, and `AdminOutlined`. The announcement item follows the desktop `tabOperation.ts#announcement.clickHandler` source chain by inserting a local `群公告` tab with the `BaseModule.tsx` `AnnounceFilled` / `.chat-tab-announcement` marker and a local aria-live status marked as `toastSuccess`; production `chatTabService.addChatTab`, `chatTabUiService.updateCurChatTabs`, analytics, and toast runtime are intentionally not copied. The `add` item now follows desktop `tabOperation.ts#add.clickHandler` by opening the standalone `CreateChatTabModal` surface; confirming inserts a local source-marked custom tab instead of calling production `modalService.openCreateChatTabModal`, `processCreateChatTabModalResponse`, or `addChatTab` runtime.
+- `header-tabs/CreateChatTabModalSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/CreateChatTabModal/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/modals/create-chat-tab-modal/index.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-tabs/service.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/platform/services/chat/chat-tab.ts`
+  - Adaptation: preserves the standalone-safe create-tab dialog shell, `.create-chatTab-modal`, `.create-chatTab-desc`, `.create-chatTab-container`, `.create-chatTab-label`, link/name inputs, add/cancel actions, and modal response source chain. Production DialogModalWrapper, DocSearchSelect, UD Input, DLP, analytics, URL normalization, modal runtime, and `addChatTab` API calls are intentionally not copied.
+- `header-tabs/CreateChatTabModal.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/CreateChatTabModal/index.less`
+  - Adaptation: replaces desktop Less tokens and DialogModalWrapper internals with standalone Feishu variables while preserving CreateChatTabModal height, max-width, description, label rhythm, DocSearchSelect/input boundaries, and modal action layout.
+- `header-tabs/OperationNode.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/HeaderTabs/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/HeaderTabs/OperationNode.tsx`
+  - Adaptation: token imports and desktop Dropdown/Menu/runtime toast are replaced with standalone CSS variables, a local popup, and a local source-marked status while preserving the add-operation spacing, hover fill, disabled cursor, menu-item rhythm, and operation-icon spacing contracts.
+- `header-tabs/reorderTabs.ts`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/HeaderTabs/index.tsx`
+  - Adaptation: extracts the `handleDrop` reorder math as a pure helper instead of calling the desktop chat-tab service.
+- `chat-header/header.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/Header/header.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatTabHeader/header.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatTabHeader/header.tsx#renderMiniAvatar`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-meta/user-count/index.tsx`
+- `chat-header/HeaderTagsSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/ChatTags/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-meta/tag-group/index.tsx`
+  - Adaptation: maps Customer Profile `feedItem.tags` into the desktop ChatTags/TagGroup title shell. Production UDChatTags runtime, Redux selectors, tenant feature gates, custom status, tag deletion, resize observation, Tooltip, and toast services are not copied.
+  - Adaptation: `header.less` maps the desktop chat header and tab-header shell contracts onto the standalone `ChatHeader`: `.chatWindow_tabHeader`, `.chatNewWindow_headerMain`, `.chatWindow_leftContent`, `.chatWindow_avatar_wrapper`, `.chatWindow_avatar`, `.mini-avatar`, `.chatWindow_header_wrapper`, `.chatWindow_header_title`, `.chatWindow_chatName`, `.groups-container`, `.ud__tag`, `.chatWindow_header_metas`, `.chatWindow_header_content`, `.chatWindowHeader-icon`, `.chatWindowHeader__inlineDesc`, `.chatWindow_contain_tab`, `.chatWindow_rightOperator`, `.header_right_icon`, and `.operatorIcon`. `.imChatHeader`, `.imChatTitle`, `.imChatTabs`, and `.imHeaderActions` standalone wrapper styles are intentionally owned here rather than in `src/styles/app.css`. Header actions also carry action-level source markers for `SearchButton/SearchButtons.tsx`, `VCMenuButton/index.tsx`, `AddNewMemberButton/index.ts`, `ChatSettingButton/index.ts`, and `HeaderButtons/collapseIcon/index.tsx`; member count carries the `user-count/index.tsx#GroupOutlined` icon marker. Group chat avatar entity routing now uses the extracted `LarkChatAvatar` boundary and a source-backed `biz-avatar` image node; production avatar URL/runtime services are replaced by `local-customer-avatar-url`. The mini-avatar overlay and title tags use profile-provided local customer data and do not copy production services.
+- `vc-menu/VCMenuSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/VCMenuButton/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/NewVoiceCallButton/button.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/VideoChatButton/video-chat/NormalButton.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/EnterpriseCallButton/button.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/HeaderButtons/index.less`
+  - Adaptation: preserves the standalone-safe VC menu structure: `CallVideoOutlined` header trigger, `.header_right_icon`, `.operatorIcon`, `.header-buttons__menu-item`, and source-marked child action rows for voice call, video meeting, and enterprise call. Production Dropdown hover runtime, `VCButtonHoverWrapper` preinvoke, child click handlers, throttling, feature gates, server authorization, analytics, and actual call startup are intentionally not copied.
+- `vc-menu/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/VCMenuButton/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/HeaderButtons/index.less`
+  - Adaptation: replaces desktop Dropdown/Menu tokens with standalone Feishu variables while preserving header-button menu row spacing and 16px operator icon rhythm.
+- `more-menu/MoreMenuSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/HeaderButtons/CollapseHeaderButton/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/HeaderButtons/collapseIcon/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/HeaderButtons/index.tsx#renderCompInCollapse`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/HeaderButtons/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/AddChatPinButton/button.tsx`
+  - Adaptation: preserves the standalone-safe collapsed header menu structure: `MoreOutlined` `.header_right_icon` trigger, `.operatorIcon`, `.header-buttons__menu-item`, and source-marked collapsed rows for search, add member, add pinned item, and chat setting. Production `CollapseButtons`, persisted ordering, drag sorting, guide badge, analytics, TooltipButton, Dropdown/Menu runtime, feature gates, `openCreateChatPinModal`, `openChatUniversalSidebar`, and pin permission checks are intentionally not copied.
+- `more-menu/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/HeaderButtons/CollapseHeaderButton/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/HeaderButtons/index.less`
+  - Adaptation: replaces desktop Dropdown/Menu tokens with standalone Feishu variables while preserving header-button menu row spacing and 16px operator icon rhythm.
+- `add-chat-pin/AddChatPinModalSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/AddChatPinButton/button.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-universal-pin/services/index.ts#openCreateChatPinModal`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/modals/add-chat-pin-modal/add-chat-pin-modal.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/modals/add-chat-pin-modal/service.ts#createUrlChatPin`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/modals/add-chat-pin-modal/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/modals/add-chat-pin-modal/preview-item/empty-item.tsx`
+  - Adaptation: preserves the standalone-safe add pinned item flow: the collapsed `AddChatPinButton` row opens an add-chat-pin modal carrying the desktop title, description, link/search placeholder, recommended-title copy, container boundary, and create service marker. Local conversation tabs are projected as preview cards. Entering a link enables a local add action that increments the header Pin tab count and emits an auditable status; production `modalService`, `DocSearchSelect`, `ResizeObserverModalWrapper`, `createChatPinPreview`, `createUrlChatPin`, `updateChatPins`, Redux state, analytics, toast, permissions, sidebar opening, and `ChatUniversalPinItem` runtime are intentionally not copied.
+- `add-chat-pin/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/modals/add-chat-pin-modal/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/modals/add-chat-pin-modal/preview-item/index.module.less`
+  - Adaptation: replaces desktop Less token imports with standalone Feishu variables while preserving the add pin modal root/container/list/card rhythm from the desktop modal and preview-item styles.
+- `chat-universal-pin/ChatUniversalPinTopNavSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatTabHeader/header.tsx#renderHeaderTabs`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/top-nav/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/top-nav/all-pin-module/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/top-nav/pin-button/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/top-nav/universal-pin-module/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/pin-item/pin-icon/index.tsx#PinCardIcon`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/top-nav/index.module.less`
+  - Adaptation: preserves the standalone-safe Universal Pin top-nav that desktop `ChatTabHeader` renders when `havePin` is true: `.chatHeaderNav`, `.headerNav.headerChatPin`, `.mainContent`, `.pinList`, PinButton shells, AllPin, a view-all affordance, and source-marked local pin item projections. Local pin item icons use the real `PinCardIcon` default `FileLinkBlueColorful` source because Customer Profile rows do not carry production `UniversalChatPinIcon` payloads. The AllPin/view-all affordances now open the standalone source-backed `Pin 消息` sidebar projection. Production Redux selectors, DndProvider/react-dnd, OverflowList measurement, `toggleChatUniversalSidebar`, top notice modules, registry modules, analytics, guide cards, permission wrappers, and real pin service state are intentionally not copied.
+- `chat-universal-pin/top-nav.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/top-nav/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/top-nav/all-pin-module/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/top-nav/pin-button/index.module.less`
+  - Adaptation: replaces desktop Less token imports and OverflowList measurement with standalone CSS variables while preserving the top-nav height, 32px button rhythm, headerChatPin fill behavior, itemContent padding, allPin icon spacing, and pinButton/item shell.
+- `chat-universal-pin/ChatUniversalPinSidebarSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/pins/side-pins/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/pins/side-pins/SearchPin.tsx`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/pins/side-pins/PinList.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/sidebar/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/sidebar/chat-universal-pin-item/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/pin-item/pin-icon/index.tsx`
+  - Adaptation: preserves the standalone-safe `Pin 消息` all-pin sidebar opened by `ChatUniversalPinSidebar.handleOpenAllPinSidebar`: `.pins_sidebar.pinSideBar_gray`, `.pins_sidebar_header.menuSidebar_titleBar`, `.menuSidebar_titleText`, `.pinSearch`, `.pinList`, `.pinList_content`, close affordance, and source-marked local pin rows. Local rows use the real `PinCardIcon` default `FileLinkBlueColorful` source because Customer Profile rows do not carry production `UniversalChatPinIcon` payloads. The search input is inert local chrome for inspectability; production query manager, `pinService`, Redux, ObserverItem, analytics, doc icon URI, search backend, load-more, delete, jump-to-message, DnD/List virtualization, AntiLeakPermission runtime, `openTargetMenuSidebar`, and `SIDEBAR_PIN` registry runtime are intentionally not copied.
+- `chat-universal-pin/sidebar.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/pins/side-pins/index.less`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/pins/side-pins/searchPin.less`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/pins/side-pins/PinList.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatUniversalPin/sidebar/index.module.less`
+  - Adaptation: replaces desktop Less token imports with standalone Feishu variables while preserving the side-pins panel, header, SearchPin spacing, pinList scroll area, and UniversalPin sidebar row density.
+- `header-tabs/ManageChatTabsModalSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/EditChatTabModal/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/EditChatTabModal/TabItem.tsx`
+  - Source: `packages/lark-messenger-sdk/src/modals/service.ts#openEditChatTabModal`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/EditChatTabModal/index.tsx#moveTab`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/platform/services/chat/chat-tab.ts#updateChatTab`
+  - Adaptation: preserves the standalone-safe manage-tabs dialog shell, `.tab-list-wrap`, `.tab-list-container`, `.tab-drag-item`, `.chat-tab-icon`, `.tab-drag-item_title`, `.tab-drag-item_icon`, and `moveTab` reorder contract after the TabOperations manage item. `EditOutlined`, `DeleteTrashOutlined`, and `MenuOutlined` carry desktop `TabItem.tsx` provenance markers. Visible rows are projected from local `conversation.tabs`; native drag/drop reorders the local tab ids and syncs the header row, while production modal service, DndProvider/react-dnd hover monitor, `getChatTabs`/`updateChatTab` persistence, registry filtering, delete/update submodals, debounce, analytics, and SDK error handling are intentionally not copied.
+- `header-tabs/ManageChatTabsModal.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/EditChatTabModal/index.less`
+  - Adaptation: replaces desktop Less variables with standalone Feishu variables while preserving the manage-tabs list spacing, 43px tab rows, icon rhythm, dragging opacity, and bordered list container.
+- `add-member/AddMemberModalSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/AddNewMemberButton/index.ts`
+  - Source: `packages/lark-messenger-sdk/src/base/widget/group-chat-setting/action-add-user.ts`
+  - Source: `packages/lark-messenger-sdk/src/modals/ChatUsersSettingModal/ChatUsersSettingModal.tsx`
+  - Source: `packages/lark-messenger-sdk/src/modals/ChatUsersSettingModal/ChatUsersSetting.tsx`
+  - Adaptation: preserves the standalone-safe add-member opening path: header `AddNewMemberButton` clickHandler calls `onAddUsersBtnClick`, which opens `ChatUsersSettingModal` and renders `ChatUsersSetting`. The modal shell, `.add-user-to-group`, and `.member-select-wrap` boundaries are source-marked; visible candidate users and departments are local Customer Profile data. Production modalService, member search, contact picker, invite APIs, analytics, sync-message behavior, group-limit handling, and cross-tenant invite logic are intentionally not copied.
+- `add-member/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/modals/ChatUsersSettingModal/ChatUsersSettingModal.less`
+  - Source: `packages/lark-messenger-sdk/src/modals/ChatUsersSettingModal/chatUserSetting.less`
+  - Adaptation: replaces desktop Less token imports with standalone Feishu variables while preserving the `chat-users-setting-modal` shell, `add-user-to-group` body, `member-select-wrap` list boundary, footer, tip, and button rhythm used after `AddNewMemberButton` calls `onAddUsersBtnClick`.
+- `chat-search/ChatSearchSidebarSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/SearchButton/SearchButtons.tsx`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/chat-search/constants.ts`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/chat-search-v2/components/chat-search-header/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/chat-search-v2/components/search-input/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/chat-search-v2/components/search-tab/index.tsx`
+  - Adaptation: preserves the standalone-safe chat search sidebar opening contract: the header search button opens `SIDEBAR_GROUP_CHAT_SEARCH`, `ChatSearchHeader` owns title/close structure, `SearchInput` owns `.search_input`, and `SearchTab` owns tab/indicator rhythm. Production sidebar service, Redux store, debounce/search services, result renderers, context menu, analytics, and router runtime are replaced by local props and local message projection.
+- `chat-search/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/chat-search-v2/components/chat-search-header/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/chat-search-v2/components/search-input/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/chat-search-v2/components/search-tab/index.module.less`
+  - Adaptation: replaces desktop Less token imports with standalone Feishu variables while preserving the chat search header title/close rhythm, `.search_input`, SearchTab item/indicator rhythm, and menu-sidebar presentation used after SearchButton opens `SIDEBAR_GROUP_CHAT_SEARCH`.
+- `chat-setting/ChatSettingSidebarSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/header-buttons/ChatSettingButton/index.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/sidebar/constants.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/sidebar/features/setting/index.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/Setting/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/Setting/setting-list/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-router-header/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-setting-header/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-base-info/index.tsx`
+  - Adaptation: preserves the standalone-safe group setting sidebar path: the header setting button opens `SIDEBAR_GROUP_CHAT_SETTING`, the setting feature resolves `groupChatSettingModule`, `SettingBlockList` owns the list/scroller shell, `GroupRouterHeader` owns the title/close affordance, `GroupSettingHeader` owns the group card, and `GroupBaseInfo` owns group name/description rows. Local state only owns open/close wiring and Customer Profile data projection for the selected conversation and member preview; production sidebar registry, Redux store, route service, editable area, QR/share services, analytics, permissions, and chat-setting service runtime are intentionally not copied.
+- `chat-setting/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/Setting/setting-list/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-router-header/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-setting-header/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-base-info/index.less`
+  - Adaptation: replaces desktop Less token imports with standalone Feishu variables while preserving the `mainContentSidebar` right panel, 68px route header, SettingBlockList scroller, group card spacing, group info item rhythm, and lightweight local member preview used after `ChatSettingButton` opens `SIDEBAR_GROUP_CHAT_SETTING`.
+- `chat-editor/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/ChatEditor/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/ChatEditor/index.tsx`
+  - Source: `packages/lark-editor-next/src/core/lark_editor/view/index.tsx`
+  - Source: `packages/lark-editor-next/src/core/lark_editor/view/index.module.less`
+  - Source: `packages/lark-editor-next/src/core/lark_editor/view/customPlaceholder/index.tsx`
+  - Source: `packages/lark-editor-next/src/core/lark_editor/view/customPlaceholder/index.module.less`
+  - Adaptation: maps the desktop `.lark__editor--chat.lark__editor--simple` layout contract and LarkEditor view DOM contracts onto the standalone `.imComposer` shell while replacing Less tokens with local Feishu visual variables. `.imComposer*` shell, `.lark-editor-next` input boundary, `.lark-editor__editor-kit` editable node, custom placeholder, toolbar, right-side split, icon sizing, and `.submit__button` send-action styling are intentionally owned here rather than in `src/styles/app.css`; the production EditorKit runtime, schema, plugins, focus/paste handling, picker runtime, and submit callbacks are not copied.
+- `chat-editor/ComposerFormatToolbarSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-editor-next/src/component/format_button/index.tsx`
+  - Source: `packages/lark-editor-next/src/component/format_button/index.module.less`
+  - Source: `packages/lark-editor-next/src/component/format_toolbar/FormatToolbar.tsx`
+  - Source: `packages/lark-editor-next/src/component/format_toolbar/FormatToolbarItem.tsx`
+  - Source: `packages/lark-editor-next/src/component/format_toolbar/constant.ts`
+  - Source: `packages/lark-editor-next/src/component/format_toolbar/interface.ts`
+  - Adaptation: preserves the standalone-safe fixed format-toolbar path: clicking `文字样式` toggles a source-backed `.lark-editor-markdown-toolbar`, renders `.markdown-item`, `.markdown-item-normal`, `.markdown-item-active`, and source-marked FormatToolbarItem buttons for the desktop `btnList` actions. Local state only owns active visual toggles; production EditorKit selection, `execCommand`, Resize splitting, MoreFormatToolbar popover, Tooltip timing, active-style derivation from editor content, analytics, and real markdown mutation are intentionally not copied.
+- `chat-editor/ComposerFormatToolbar.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-editor-next/src/component/format_button/index.module.less`
+  - Source: `packages/lark-editor-next/src/component/format_toolbar/FormatToolbar.less`
+  - Adaptation: replaces desktop Less modules/tokens and UD IconButton internals with standalone Feishu variables while preserving the fixed markdown toolbar flex row, 4px item spacing, 18px icon rhythm, 26px button hover mask, 6px active radius, selected fill, and primary icon color.
+- `chat-editor/ComposerEmojiPanelSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/toolBarItem/EmojiButton.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/Emoji/emoji-panel.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/Emoji/emoji/index.tsx`
+  - Adaptation: preserves the standalone-safe composer emoji popup path: `EmojiButton` opens a Trigger popup, `EmojiPanel` owns `.lark__editor--new.emoji`, `.emoji-panel-body`, and `.emoji-panel-scroller.base-emoji-panel`, and EmojiPanelV2 owns emoji selection. Local state appends the selected emoji to the standalone editable node and closes the panel; production Trigger alignment, EmojiButtonContext, Redux sticker store, customized/store sticker panels, analytics, editor command runtime, and EmojiPanelV2 package internals are intentionally not copied.
+- `chat-editor/ComposerEmojiPanel.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/Emoji/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/Emoji/emoji-toolbar/index.less`
+  - Adaptation: replaces desktop Less tokens, image assets, Trigger portal positioning, and EmojiPanelV2 internals with standalone Feishu variables while preserving the floating emoji panel width/height, 6px radius, `.emoji-panel-body`, `.emoji-panel-scroller.base-emoji-panel`, 40px toolbar, and selected emoji-toolbar item rhythm.
+- `chat-editor/ComposerMentionPanelSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/toolBarItem/MentionButton.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/components/mentionList/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/components/mentionList/MentionSuggestion.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/components/mentionList/MentionItem/UserItem.tsx`
+  - Adaptation: preserves the standalone-safe mention toolbar flow: clicking `MentionButton` inserts `@`, opens the mention list, renders `.adit-mentionList`, `.lark-mention-box`, `.lark-mention-box__list`, `.mention-suggestion`, `.mention-suggestion_name`, `.additional`, and user avatar rows. Candidate users come from the current Customer Profile conversation members and use the extracted `LarkChatterAvatar` image boundary. Production Editor ZoneDelta/selection runtime, searchMentionEnhance, fetchMentionSearch, SelectWithArrow keyboard state, analytics, status/tag services, and mention entity replacement are intentionally not copied.
+- `chat-editor/ComposerMentionPanel.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/components/mentionList/less/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/components/mentionList/less/suggestionItem.less`
+  - Adaptation: replaces desktop Less tokens, SelectWithArrow internals, and search result virtualization with standalone Feishu variables while preserving mention list placement, `.lark-mention-box`, 8px top/bottom padding, `.lark-mention-box__list`, 32px suggestion rows, active fill, 24px avatar, name/additional text rhythm, and empty text styling.
+- `chat-editor/ComposerMorePanelSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/toolBarItem/MorePanelButton.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/toolBarItem/MorePanel.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-editor/chat-keyboard-plus/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-editor/chat-keyboard-plus/image.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-editor/chat-keyboard-plus/file.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-editor/chat-keyboard-plus/docs.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-editor/chat-keyboard-plus/todo.tsx`
+  - Adaptation: preserves the standalone-safe MorePanelButton popup path: clicking `更多添加` opens a source-backed `.lark__editor--new.editor-more-panel` menu, renders keyboard-plus rows through `.list-item`, `.content`, `.more-item-icon`, and `.label`, and closes after selecting an action. Production Trigger portal/alignment, ChatContext scene filtering, editor command runtime, native file/doc pickers, preRenderService, analytics, and eventBus close handling are intentionally not copied.
+- `chat-editor/ComposerMorePanel.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/LarkEditor/toolBarItem/less/morePanel.less`
+  - Adaptation: replaces desktop Less mixins/tokens and overlay scrollbar behavior with standalone Feishu variables while preserving `.editor-more-panel` min width, 4px vertical padding, card border/down shadow/8px radius, 38px menu rows, 8px row padding, 4px horizontal margin, and icon/label rhythm.
+- `chat-editor/ComposerUploadReconfirmSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/chat-editor/chat-keyboard-plus/file.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/platform/services/message/send-message/send-resource.ts`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/FileUploadReconfirmModal/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/FileUploadReconfirmModal/PreProcessFile.tsx`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/FileUploadReconfirmModal/FileUploadReconfirmModal.tsx`
+  - Adaptation: preserves the standalone-safe file upload confirmation path: choosing `更多添加 -> 文件` opens a source-backed `.file-upload-reconfirm-modal`, renders `.confirm-container`, `.preview-box.new-file-card`, `.previewBox__describe`, `.name`, `.size`, `.confirm-footer`, and source-marked send/cancel actions. Production native `showOpenFileDialog`, file classification/preprocess, image/video preview services, `DialogModalWrapper`, `ResizeObserverModalWrapper`, real upload, quasi-message sending, analytics, and editor focus restoration are intentionally not copied.
+- `chat-editor/ComposerUploadReconfirm.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/biz/common/modals/FileUploadReconfirmModal/file-confirm-modal.less`
+  - Adaptation: replaces desktop Less imports, modal wrappers, overlay, and UD Button internals with standalone Feishu variables while preserving the 420px max modal width, header/body padding contract, confirm container, 48px file thumbnail rhythm, preview text truncation, footer layout, and action button rhythm.
+- `message-list/MessageListSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/messages/components/MessageList/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/messages/components/MessageList/message-row.tsx`
+  - Adaptation: extracts the standalone-safe DOM contract for `.messageList`, message dividers, and `.messageItem-wrapper`; virtualized list, message entity runtime, Intersection, analytics, permissions, and services are intentionally not copied.
+- `message-list/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/messages/components/MessageList/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/messages/widgets/Messages/Messages/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/app/common-wrapper/less/mac.less`
+  - Adaptation: token imports are replaced with standalone CSS variables while preserving MessageList root, Messages container, mac scroll behavior, divider, date divider, wrapper, and highlight contracts. `.imMessageStream` and `.imMessageItemWrapper*` are intentionally owned here rather than in `src/styles/app.css`. The standalone stream keeps 4px left padding so the copied `GroupMessageLayout` 20px left gutter lands at the 24px avatar offset measured in `feishu_real.jpeg`; this adjusts only the independent prototype shell, not the copied group-row gutter. Group message rows must not add standalone `.imMessageItemWrapper` top margin on top of the extracted `.messageItem-wrapper` contract; browser validation checks that `GroupMessageLayout` rows keep `margin-top: 0` on the wrapper and rely on the copied group layout rhythm instead.
+- `message-base-layout/BaseMessageSection.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/BaseLayout/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/BaseLayout/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/BaseLayout/bubble-color.less`
+  - Adaptation: extracts the standalone-safe section contract for `.message-left`, `.message-right`, `.message-section`, `.message-section-left`, `.message-section-right`, `message-self`, `message-not-self`, `message-position-right`, and `data-element="message-section-left"`; context menu, thread mode, descendants, floating toolbar, permissions, and real message entities are intentionally not copied. `self` bubble styling is intentionally separate from right-aligned positioning, matching the desktop distinction between `.message-self` and `.message-item.message-position-right`.
+- `message-base-layout/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/BaseLayout/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/BaseLayout/bubble-color.less`
+  - Adaptation: replaces Less variables with standalone Feishu visual variables while preserving section display, bubble radius, max width, self/other bubble color split, right-side affordance slot, and right-aligned message radius. The standalone right slot is widened to fit the extracted four-item MessageToolbar without horizontal overflow. `--feishu-bubble-grey` maps other/quoted message card fill to a light grey instead of white, matching the reference screenshot's quoted-card treatment. `.imMessageBlock*` standalone wrapper styles are intentionally owned here rather than in `src/styles/app.css`, because they adapt the BaseLayout boundary for the standalone message stream.
+- `read-status/MessageReadStatusSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/message-section-right/message-read-status/ChatMessageReadStatus.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/ReadStatusBar/ReadStatusBar.tsx`
+  - Adaptation: extracts the standalone-safe read-status shell for self messages: `data-lock-ui`, `.threadMessageReadStatus`, `.read-status-bar`, `.normal`, `.all-read`, `.is-p2p`, `.icon`, and the `FeedReadOutlined` / `FeedUnreadOutlined` icon path. Desktop read-state selectors, Popover/Tooltip runtime, hover fetch, analytics, unread detail panel, chat visibility gating, and real message entities are intentionally not copied.
+- `read-status/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/ReadStatusBar/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/message-section-right/message-read-status/index.module.less`
+  - Adaptation: replaces desktop Less token imports with standalone variables while preserving 14px read-status icon rhythm, read/unread color split, chat-message wrapper, thread message read-status alignment, and p2p cursor behavior. Group placement is a standalone projection to restore the visible self-message affordance in the reference-like prototype; it is not claimed as full production group-message read-state runtime.
+- `group-message-layout/GroupMessageLayoutSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/layouts/GroupMessageLayout/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/layouts/GroupMessageLayout/index.less`
+  - Adaptation: extracts the standalone-safe group message layout shell for `.groupMsgWrap`, `.groupMsgWrap-replayMessage`, `.groupMsgLeftWrap`, `.groupMsgRightWrap`, `.groupMsgAuthorWrap`, `.groupMsgContent`, `.groupNewFileCard`, `.group-message-content-wrap`, and colocated toolbar/content/meta slots. Desktop message entities, MessageContent registry, context menu trigger, resize toolbar math, profile card, translation, recall, DLP, selection checkbox, analytics, and thread runtime are intentionally not copied.
+- `group-message-layout/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/layouts/GroupMessageLayout/index.less`
+  - Adaptation: replaces desktop Less token imports with standalone Feishu variables while preserving group message flex layout, 20px left padding, 8px avatar/content gap, replay-message author/content density, width fit-content behavior, hover background affordance, toolbar visibility, and message meta rhythm. Source/reference footers are rendered under `.groupMsgRightWrap` rather than inside `.groupMsgContent`, so standalone reference rows use the group-message row width instead of being width-clamped by the text bubble. Standalone row wrappers use `imMessageItemWrapperGroup` only to suppress older prototype-only row margin; it does not replace the copied `.groupMsgWrap-replayMessage` spacing contract.
+- `message-owner/MessageOwnerInfoSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageLayout/index.tsx`
+  - Adaptation: extracts the standalone-safe `renderMessageOwnerInfo` branch for `.message-info`, `.message-info__inner`, `.message-info-name`, and `.message-timestamp`; `forceTimestampVisible` is only a local reference-screenshot active/hover projection for captured active rows; author model, bot/agent tags, special focus, DND, custom status, chatter tags, and click handlers are intentionally not copied.
+- `message-owner/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/BaseLayout/index.less`
+  - Adaptation: replaces Less variables with standalone Feishu visual variables while preserving owner row flex layout, hidden-hover timestamp behavior, clickable name affordance, and right-aligned owner positioning. `.message-timestamp-reference-visible` makes the reference active row timestamp visible without changing ordinary hover behavior.
+- `text-message/TextMessageSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-types/text-message/TextMessage/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-types/text-message/TextContent.tsx`
+  - Adaptation: preserves the standalone-safe `role="text-message"`, `.message-text`, `.message-textContent`, `<pre>`, `.richTextContainer`, and partial quote marker contract; RichText registry, SDK tags, translation HOC, permissions, copy handling, height limiting, analytics, and message entities are intentionally not copied.
+- `text-message/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-types/text-message/TextMessage/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/RichText/index.less`
+  - Source: `packages/lark-components/src/styles/reset.less`
+  - Adaptation: replaces Less token imports with standalone Feishu visual variables while preserving text typography, `.message-textContent`, `.richTextContainer`, and the pre-wrap reset required by desktop RichText rendering.
+- `message-toolbar/MessageToolbarSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageToolbar/Toolbar.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageToolbar/ToolbarItem.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageToolbar/ToolbarTriggerItem.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageToolbar/Menu.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageToolbar/getMessageActions.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-menus/reaction/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-menus/reaction/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/platform/components/EmojiPanelV2/index.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-menus/reply-in-thread/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-menus/reply-in-thread/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/platform/components/EmojiV2/index.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-actions/more/common.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-actions/ding/index.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-actions/multi-select/common.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-actions/flag/index.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-actions/favorite/group.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-actions/todo/index.ts`
+  - Source: `packages/lark-widgets/src/widgets/ForwardIcon/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/modals/transmit-modal/openTransmitModal.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/modals/universal-share-modal/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/modals/universal-share-modal/Content/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/platform/components/ForwardPanel/index.ts`
+  - Adaptation: extracts the standalone-safe toolbar DOM/class contract for `.threadMsgToolbar`, `.messageAction__toolbar`, `.messageAction__item`, `.toolbar-item`, and `.toolbar-item-icon`; each visible action also carries a `data-feishu-action-source` marker for the desktop reaction, reply-in-thread, forward, or more action feature source. Clicking the reaction trigger now opens a standalone panel preserving the desktop Reaction Popover content boundary, `EmojiPanelV2#index.ts#ReactionPanel` source marker, `.reactionPanel__warpper`, and a local emoji grid with reaction-code markers. Clicking the reply-in-thread trigger opens a standalone guide preserving desktop `CreateThreadGuide`, `replyInThread__guide`, `.threadGuide__container`, `.threadGuide__title`, `.threadGuide__describe`, `.threadGuide__gif`, `EmojiV2` PARTY, and Lottie source boundaries; the animation is a local static placeholder and GuidePopover/localStorage/real thread opening are not copied. Clicking the forward trigger opens a standalone transmit modal shell preserving `openTransmitModal#showTransmitModal`, `UniversalShareModal`, `.shareModal`, `.forwardPanelWrapper`, `.forwardPanelResizeTarget`, `.larkw-forward-panel`, and `.larkw-forward-panel__message-slot` source/style boundaries with local forward candidates. Clicking the more trigger opens a standalone menu that preserves `ToolbarTriggerItem`, `Menu.tsx#renderMenuList`, `getMessageActions.ts#defaultConfigs.pc_floating_config.child_action_map.MORE`, `.message-menu`, `.message-menu-item`, `.message-menu-item-lable`, grouped separators, action sources, i18n keys, and icon provenance for the visible items. Desktop Popover/FloatingUIPopper runtime, EmojiPanelV2 package runtime, reaction services, used-skin lookup, GuidePopover runtime, Trigger portal, registry lookup, visibility/permission filters, ForwardPanel runtime search/selector services, real transmit APIs, action handlers, analytics, context menu runtime, and the full ForwardIcon widget wrapper are intentionally not copied. The visible forward glyph is source-backed through `icons/provenance.ts` as `ForwardFilled`.
+- `message-toolbar/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageToolbar/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-menus/reaction/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-menus/reply-in-thread/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/modals/universal-share-modal/Content/index.module.less`
+  - Adaptation: replaces Less variables with standalone Feishu visual variables while preserving toolbar item dimensions, border rhythm, hover reveal, right-message alignment, `.threadMsgToolbar` wrapper behavior, `.reactionPanel__warpper` reaction popover padding, `.replyInThread__guide` popover padding, `.threadGuide__*` layout, UniversalShare `.shareModal` / `.forwardPanelWrapper` / `.forwardPanelResizeTarget` shell, and the `.message-menu` / `.message-menu-item-lable` more-menu rhythm.
+- `message-metas/MessageMetaSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageMetas/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/Reaction/footer-reactions/reactions-view.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/Reaction/footer-reaction-item/reaction-item-view.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/components/Tips/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-metas/modules/reply-comment/content/index.tsx`
+  - Source: `packages/lark-widgets/src/widgets/ReplyIcon/index.tsx`
+  - Adaptation: extracts the standalone-safe message meta DOM/class contract for `.message-metas-theme`, `.message-meta-list`, `.message-reactions`, `.reaction-item`, `.reaction-item-icon`, `.reply-meta-tips`, and `.tips`; desktop meta registry, MessageMetaHelper, EmojiV2, Tooltip, logging, immutable reaction list, and the full ReplyIcon widget wrapper are intentionally not copied. The visible reply glyph is now source-backed through `icons/provenance.ts` as `ReplyCnFilled`.
+- `message-metas/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageMetas/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/MessageMetas/theme.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/components/Tips/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-metas/modules/reply-comment/content/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/Reaction/footer-reactions/index.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/Reaction/footer-reaction-item/index.less`
+  - Adaptation: replaces Less variables with standalone Feishu visual variables while preserving default meta spacing, Tips typography, reply meta pointer contract, reaction pill rhythm, and self/not-self reaction color split.
+- `reply-message/ReplyMessageSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/ReplyMessage/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/ReplyMessage/util.ts`
+  - Adaptation: extracts the standalone-safe quoted-message preview contract for `.message-header`, `.reply-header`, `.quote_reply_title`, `.referencePreviewTitle__wrapper`, `.referencePreviewTitle__name`, and `.referencePreviewTitle__message`; runtime reference graph resolution, burned/deleted/translated/card/partial quote handling, ResizeConsumer, VcTextProvider, and message descendant runtime are intentionally not copied.
+- `reply-message/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/components/ReplyMessage/index.less`
+  - Adaptation: replaces Less variables with standalone Feishu visual variables while preserving quoted reply preview spacing, 20px single-line rhythm, left quote bar, name/content truncation, and pointer behavior.
+- `authorized-source/AuthorizedSourceSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-metas/modules/authorized-source/content/index.tsx`
+  - Adaptation: extracts the standalone-safe message footer source contract for `.authorizedSource`, `.authorizedSourceInThread`, and global `.authorized-source`; production appInfoItem lookup, `__Text` i18n formatting, message meta registry, and app authorization runtime are intentionally not copied. Standalone demo reference text remains local prototype data. When a default message carries both compact `reference` text and structured `references`, `MessageStream` intentionally prefers this compact AuthorizedSource row to match the current Feishu reference screenshot; structured AI citation lists still render through `AIReferencesSurface` only when no compact footer text is present.
+- `authorized-source/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/message/features/message-metas/modules/authorized-source/content/index.module.less`
+  - Adaptation: replaces desktop Less token `@text-caption` with standalone Feishu visual variables while preserving the authorized-source 12px/18px caption rhythm and in-thread spacing.
+- `ai-references/AIReferencesSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/plugin/plugins/lark_im_ai_reply_plugin/components/References/index.tsx`
+  - Source: `packages/lark-messenger-sdk/src/plugin/plugins/lark_im_ai_reply_plugin/components/RichText/components/Citation/index.tsx`
+  - Adaptation: extracts the standalone-safe IM AI reference-list contract for `.references__wrapper`, `.references__item`, `.link__index`, `.citation_container`, and `.citation`; production URL preview fallback lookup, `__Text` i18n, SDK enum types, and AI reply service state are intentionally not copied. Structured reference items remain local prototype data. The default screenshot state suppresses this large citation-list UI when compact related-knowledge footer text exists, because `feishu_real.jpeg` shows the compact footer path rather than the AI Reply citation list.
+- `ai-references/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/plugin/plugins/lark_im_ai_reply_plugin/components/References/index.module.less`
+  - Source: `packages/lark-messenger-sdk/src/plugin/plugins/lark_im_ai_reply_plugin/components/RichText/components/Citation/index.module.less`
+  - Adaptation: replaces CSS-module scoping and desktop CSS variables with standalone Feishu visual variables while preserving the IM AI reference-list grid, 4px row rhythm, 16px circular citation index, link hover states, and 22px line height.
+- `watermark/WatermarkSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-services/src/watermark/create.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/platform/services/watermark/index.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/Messages/index.tsx`
+  - Adaptation: preserves the standalone-safe IM watermark contract: `.chatMessages` is the target owned by the chat Messages widget, the IM watermark service calls `updateWatermark(chat, target)`, and the visible overlay uses `.lark-water-mark` with current-user text. Production `@bdeefe/watermark`, async security config, WeakMap lifecycle, and chat policy checks are replaced by local demo identity props.
+- `watermark/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-services/src/watermark/create.ts`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/Messages/Chat.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatLayout/ChatLayout.less`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/base/widgets/HeaderBanners/index.tsx`
+  - Adaptation: replaces production SVG background injection with repeated DOM text tiles while preserving the `.bizChat` / `.imChatMain` chat shell, single/group chat layout shells, `.chatMessages` target, `.chatBanners` banner slot, absolute overlay, 14px text, `rgb(156, 162, 169)` color, 120px gap rhythm, -15deg rotation, Mac opacity, and chat background target. `.imChatMain`, `.singleChatLayout`, `.singleChatMain`, `.groupLayout`, `.groupLayoutExtracted`, `.groupMain`, and `.groupAssistantBanner` standalone shell ownership intentionally lives here instead of `src/styles/app.css`; stale unused local group sidebar/member styles are not part of the extracted contract.
+- `group-bot/GroupBotAddActionSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-bot/Container.tsx`
+  - Source: `larklets/byted-larklet-main-window/typings/i18n.d.ts#Lark_Legacy_AddBot`
+  - Adaptation: extracts the standalone-safe group-bot add action from the desktop group-bot setting panel. Production Tooltip, UD Button runtime, `isShowSettingAddBots`, max-bot disabled behavior, `openGroupBotModal`, analytics, monitor, and chat service calls are intentionally not copied; the prototype click opens the standalone source-backed group-bot panel, whose add button drives the local assistant-message injection.
+- `group-bot/index.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-bot/index.less`
+  - Adaptation: token-adapts the group-bot list-header and add-button spacing into the standalone chat banner surface. Production ChatSetting side panel, Tooltip placement, UD Button class cascade, and empty-state illustration layout are not copied.
+- `group-bot/GroupBotListPanelSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-bot/Container.tsx#render`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-bot/Container.tsx#renderBots`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/features/sidebars/chat-setting/group-bot-list/index.ts`
+  - Source: `packages/lark-widgets/src/widgets/LarkChatterAvatar/index.tsx`
+  - Adaptation: preserves the standalone-safe group-bot panel route, list header, bot row, and local bot avatar projection through the extracted LarkChatterAvatar image boundary. Production ChatSetting router, bot service model, dropdown actions, analytics, monitor, and transport runtime are intentionally not copied.
+- `group-bot/list-panel.less`
+  - Type: `source-copy`
+  - Source: `packages/lark-messenger-sdk/src/messenger-ng/chat/widgets/ChatSetting/group-bot/index.less`
+  - Adaptation: token-adapts the desktop group-bot panel/list row density into a standalone right-side panel while preserving `.groupAuth_panel_bot`, `.groupAuth_content_bot`, `.groupAuth_list_header`, `.groupAuth_list`, and `.groupAuth_listItem.groupAuth_botItem`.
+- `todo/TodoTaskCenterSurface.tsx`
+  - Type: `source-copy`
+  - Source: `larklets/byted-larklet-todo/src/applications/todo/native.less`
+  - Source: `packages/lark-todo-sdk/src/app/task-list-app/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/pages/TaskList/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/Sidebar.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/SidebarMenuList/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/TaskLists/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/TaskLists/TaskLists.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/TaskContainerSection/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/TaskListItem/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/hooks/useOpenTaskTable.ts`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-list/components/task-list-header/header.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/pages/TaskList/TaskListDrawer.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/activity-record/view/task-list-sidebar/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/activity-record/modules/activity-record-list/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/activity-record/components/basic-layout/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/components/TaskSortableTabs/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/components/TaskSortableTabs/SortableItem.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/components/TaskSortableTabs/TabComponent.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/ViewNames.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/TaskTable.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/table-content/TableRow/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/cell/task-complete-status/Renderer.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task/components/CompleteStatusCheckbox/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/cell/single-select/Renderer.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/cell/multi-select/Renderer.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-field/components/SelectFieldOptionTags/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-field/components/SelectFieldOptionTag/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/core/constants/colors.ts`
+  - Adaptation: extracts the standalone-safe Todo task-center shell, sidebar/menu, agent onboarding menu item, TaskLists/TaskContainerSection/TaskListItem sidebar task-list chain, task-list header, activity-record action, TaskListDrawer activity sidebar, share action, task sortable tabs, table wrapper, table-row, complete-status cell, complete-status checkbox, single-select status cell, and multi-select tag cell DOM/class contracts. Production store, router, @dnd-kit runtime, real task fields, grouped rows, table runtime, task-list board/create/action/dropdown/rename/context-menu services, share modal, production activity-record API/list virtualization, tracking, onboarding guide, complete-status store toggles/menus/tooltips, SelectFieldOption store lookup, UD Overflow runtime, tag tooltips, analytics, native window controls, and server services are intentionally not copied; task-list label, task rows, and activity-record rows come from the prototype profile, with local status/tags projected into SelectFieldOption-like options.
+- `todo/TaskSortableTabsSurface.tsx`
+  - Type: `source-copy`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/components/TaskSortableTabs/index.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/components/TaskSortableTabs/SortableItem.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/components/TaskSortableTabs/TabComponent.tsx`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/components/TaskSortableTabs/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/ViewNames.tsx`
+  - Source: `packages/lark-todo-sdk/src/core/types/task-container.ts`
+  - Source: `packages/lark-todo-sdk/src/app/modules/tracker/hooks/useTaskCenterTracker.ts`
+  - Adaptation: preserves `.taskTabs`, `.taskSortableItem`, `.taskTab`, `.taskActiveTab`, `.taskTabLabel`, `.taskTabInk`, active tracker view type, ViewNames icons/i18n keys, and horizontal drag-reorder semantics. Production @dnd-kit, store actions/selectors, guide portal, theme hook, persistence, and analytics are replaced by local standalone state.
+- `todo/index.less`
+  - Type: `source-copy`
+  - Source: `larklets/byted-larklet-todo/src/applications/todo/native.less`
+  - Source: `packages/lark-todo-sdk/src/app/task-list-app/app.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/pages/TaskList/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/Sidebar.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/SidebarMenuList/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/TaskLists/TaskLists.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/TaskContainerSection/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/sidebar/TaskListItem/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-list/components/task-list-header/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/pages/TaskList/TaskListDrawer.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/activity-record/view/task-list-sidebar/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/activity-record/modules/activity-record-list/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/activity-record/components/basic-layout/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-view/components/TaskSortableTabs/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/TaskTable.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/table-content/TableRow/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/cell/task-complete-status/Renderer.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task/components/CompleteStatusCheckbox/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/cell/single-select/Renderer.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-table/cell/multi-select/Renderer.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-field/components/SelectFieldOptionTags/index.module.less`
+  - Source: `packages/lark-todo-sdk/src/app/modules/task-field/components/SelectFieldOptionTag/index.module.less`
+  - Adaptation: replaces desktop Less tokens with standalone Feishu variables while preserving Todo task-center class names, 240px sidebar/header/menu rhythm, TaskLists title/default-section/task-list item rhythm, 84px task-list header, 350px activity-record drawer/sidebar/list rhythm, TaskSortableTabs tab rhythm/ink, TaskTable scroll wrapper, TableRow background/cell/drag-handle contracts, complete-status checkbox alignment/rounded checkbox states, single-select status renderer/tag spacing, and multi-select tag renderer/tag spacing contracts.
+- `profile/ProfilePageSurface.tsx`
+  - Type: `source-copy`
+  - Source: `larklets/byted-larklet-main-window/src/applications/user-page/pages/user-page/UserPage.tsx`
+  - Source: `larklets/byted-larklet-main-window/src/applications/user-page/pages/user-page/Top.tsx`
+  - Source: `larklets/byted-larklet-main-window/src/applications/user-page/pages/user-page/Right.tsx`
+  - Source: `larklets/byted-larklet-main-window/src/applications/user-page/pages/user-page/SectionCluster/SectionCluster.tsx`
+  - Source: `larklets/byted-larklet-main-window/src/applications/user-page/pages/user-page/SectionCluster/Section.tsx`
+  - Source: `larklets/byted-larklet-main-window/src/applications/user-page/pages/user-page/SectionCluster/SectionItem.tsx`
+  - Source: `larklets/byted-larklet-main-window/src/applications/user-page/const.ts`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-user-profile-v2/es/internal-modules/isomorphic/Profile.js`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-user-profile-v2/es/internal-modules/isomorphic/CTAButtons.js`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-user-profile-v2/es/internal-modules/isomorphic/functionsForUserProfile/getAdaptedCTAs.js`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-user-profile-v2/es/internal-modules/isomorphic/styles/profile.less`
+  - Adaptation: extracts the standalone-safe user-page shell, top bar, right tabs, section cluster, section, section item, and UserProfileV2 CTAButtons DOM/class contracts. The right tabs now preserve the desktop `Right.tsx` `Tabs`/`TabPane`/activeKey shape with local standalone state and source markers for `slice.ts#setActiveTabKey`; tab labels and pane content are local Customer Profile projections rendered through source-backed section clusters. The extracted `SectionItem` only preserves the desktop `--link` branch; the earlier prototype-only active/highlight branch was removed because desktop `SectionItem.tsx` has no such source path. Production UserProfileV2 data fetching, Redux tab store, i18n, calendar modal, moments iframe, profile services, analytics, and larklet runtime are intentionally not copied; visible profile data and CTA labels come from the prototype profile.
+- `profile/index.less`
+  - Type: `source-copy`
+  - Source: `larklets/byted-larklet-main-window/src/applications/user-page/index.less`
+  - Source: `larklets/byted-larklet-main-window/src/applications/user-page/pages/user-page/index.module.less`
+  - Source: `common/temp/default/node_modules/.pnpm/node_modules/@universe-design/biz-user-profile-v2/es/internal-modules/isomorphic/styles/profile.less`
+  - Adaptation: replaces desktop Less token imports with standalone Feishu variables while preserving the user-page shell, top bar, UserProfileV2 manager/profile container, CTAButtons, right tabs, section cluster, section, and section item layout contracts. The removed `.user-page__section-item--active` styles were prototype-only and are not claimed as source-backed. The hidden standalone heading is an accessibility-only `fallback-a11y` addition; the visible top title keeps the `.user-page__top__text` contract.
+- `icons/provenance.ts`
+  - Type: `direct-import` provenance map
+  - Source: multiple desktop files listed in the file header, including `FeedLeftMenu/Header`, `FeedLeftMenu/SwitchButton`, `feed/core/contributes.ts`, `ExpandIcon`, `TagFilterItem`, `TagName`, `ChatSettingButton/index.ts`, `SearchButton/SearchButtons.tsx`, `VCMenuButton/index.tsx`, `AddNewMemberButton/index.ts`, `HeaderTabs/OperationNode.tsx`, `HeaderTabs/tabOperation.ts`, `ChatSetting/group-bot/Container.tsx`, `UserProfileV2/getAdaptedCTAs.js`, Todo `SidebarMenuList/index.tsx`, Todo `task-list-header/header.tsx`, Todo `task-view/ViewNames.tsx`, composer `FormatButton` / `EmojiButton` / `MentionButton` / `ScreenShotButton` / keyboard-plus file / `MorePanelButton`, `switch_editor_button/index.tsx`, `SubmitButton.tsx`, `ForwardIcon/index.tsx`, and `ReplyIcon/index.tsx`.
+  - Adaptation: records `desktop:<source>#<icon>` markers only when the desktop source file contains the claimed icon name. Default app rail icons are source-backed through web-framework `icon-map.ts`; the active app-row more affordance uses navbar `MoreButton.tsx#MoreBoldOutlined`; Feed left-menu switch/settings/filter/tag icons are source-backed through desktop FeedLeftMenu/filter registry sources; `chat-header-more` now points at `HeaderButtons/collapseIcon/index.tsx#MoreOutlined` instead of a tab-more source; `chat-header-user-count`, `chat-tab-add`, `chat-tab-operation-announcement`, `chat-tab-operation-add`, `chat-tab-operation-manage`, `chat-tab-announcement-tab`, `group-bot-add`, `profile-cta-chat`, `profile-cta-voice`, `profile-cta-video`, `todo-agent-onboarding`, `todo-activity-record`, `todo-share-list`, `todo-tab-table`, `todo-tab-kanban`, `todo-task-list-board`, `todo-task-list-add`, `todo-task-list-more`, `composer-text`, `composer-emoji`, `composer-mention`, `composer-screenshot`, `composer-upload-file`, `composer-more-add`, `composer-expand`, `composer-send`, `message-toolbar-forward`, and `message-meta-reply` are source-backed through `GroupOutlined`, `AddSheetOutlined`, `NewboardsOutlined`, `AddTagOutlined`, `AdminOutlined`, `AnnounceFilled`, `RobotAddOutlined`, `ChatFilled`, `CallFilled`, `VideoFilled`, `RobotOutlined`, `HistoryOutlined`, `LinkCopyOutlined`, `BitablegridOutlined`, `BitablekanbanOutlined`, `TasklistOutlined`, `AddOutlined`, `MoreOutlined`, `TextAaOutlined`, `EmojiOutlined`, `AtOutlined`, `ScreenshotsOutlined`, `UploadfileOutlined`, `MoreAddOutlined`, `MagnifyOutlined`, `SendColorful`, `ForwardFilled`, and `ReplyCnFilled`. The default presentation gate rejects unverified app rail icon fallbacks, requires the visible composer screenshot button, rejects a default visible upload toolbar button, and checks composer button-level and chat-header action-level desktop source markers.
